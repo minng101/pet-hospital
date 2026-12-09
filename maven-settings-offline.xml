@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  离线构建配置（当前机器无法访问外网时使用）
+  ============================================================================
+  本机 Maven 本地仓库（~/.m2/repository）已缓存本项目所需的全部依赖。
+
+  用法：
+      mvn -s maven-settings-offline.xml -o clean compile
+
+  说明：仓库中构件的 _remote.repositories 只记录了 central 与 public
+  两种来源 ID，这里把两者都声明出来并指向本地仓库，使 Maven 3.9 的
+  离线可用性校验可以通过。全程不发起任何网络请求。
+
+  【网络恢复后】删掉 -s 和 -o 参数即可正常联网构建。
+  ============================================================================
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+
+    <localRepository>${user.home}/.m2/repository</localRepository>
+
+    <offline>true</offline>
+
+    <profiles>
+        <profile>
+            <id>offline-local-repo</id>
+            <repositories>
+                <repository>
+                    <id>central</id>
+                    <name>Local Cache (central)</name>
+                    <url>file:///${user.home}/.m2/repository</url>
+                    <releases><enabled>true</enabled></releases>
+                    <snapshots><enabled>true</enabled></snapshots>
+                </repository>
+                <repository>
+                    <id>public</id>
+                    <name>Local Cache (public)</name>
+                    <url>file:///${user.home}/.m2/repository</url>
+                    <releases><enabled>true</enabled></releases>
+                    <snapshots><enabled>true</enabled></snapshots>
+                </repository>
+            </repositories>
+            <pluginRepositories>
+                <pluginRepository>
+                    <id>central</id>
+                    <name>Local Cache (central)</name>
+                    <url>file:///${user.home}/.m2/repository</url>
+                    <releases><enabled>true</enabled></releases>
+                    <snapshots><enabled>true</enabled></snapshots>
+                </pluginRepository>
+                <pluginRepository>
+                    <id>public</id>
+                    <name>Local Cache (public)</name>
+                    <url>file:///${user.home}/.m2/repository</url>
+                    <releases><enabled>true</enabled></releases>
+                    <snapshots><enabled>true</enabled></snapshots>
+                </pluginRepository>
+            </pluginRepositories>
+        </profile>
+    </profiles>
+
+    <activeProfiles>
+        <activeProfile>offline-local-repo</activeProfile>
+    </activeProfiles>
+
+</settings>

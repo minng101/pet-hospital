@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('预约总览')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('admin')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/console :: adminNav('appointments')}"></div>
+
+    <div class="page-head">
+        <div><h1>预约总览</h1><p class="sub">共 <span th:text="${#lists.size(appointments)}">0</span> 条记录</p></div>
+        <form class="row" th:action="@{/admin/appointments}" method="get">
+            <select class="select" name="status" style="width:130px">
+                <option value="ALL" th:selected="${status == 'ALL'}">全部状态</option>
+                <option value="BOOKED" th:selected="${status == 'BOOKED'}">待就诊</option>
+                <option value="DONE" th:selected="${status == 'DONE'}">已完成</option>
+                <option value="CANCELED" th:selected="${status == 'CANCELED'}">已取消</option>
+                <option value="NOSHOW" th:selected="${status == 'NOSHOW'}">爽约</option>
+            </select>
+            <input class="input" type="date" name="date" th:value="${date}" style="width:160px">
+            <button class="btn btn-primary btn-sm" type="submit">筛选</button>
+        </form>
+    </div>
+
+    <div class="card table-wrap" style="padding:0">
+        <table class="table">
+            <thead><tr><th>单号</th><th>客户</th><th>宠物</th><th>医生</th><th>就诊时间</th><th>挂号费</th><th>状态</th><th>下单时间</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${appointments}">
+                <td class="num small" th:text="${a.orderNo}">AP001</td>
+                <td th:text="${a.userName}">张小明</td>
+                <td th:text="${a.petName}">豆豆</td>
+                <td th:text="|${a.doctorName}（${a.department}）|">王医生</td>
+                <td class="num" th:text="|${#temporals.format(a.visitDate,'MM-dd')} ${a.period == 'AM' ? '上午' : '下午'}|">03-05 上午</td>
+                <td class="num" th:text="|¥${a.fee}|">¥38</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${a.status == 'BOOKED'} ? 'badge-amber' : (${a.status == 'DONE'} ? 'badge-green' : 'badge-gray')"
+                          th:text="${a.status == 'BOOKED'} ? '待就诊' : (${a.status == 'DONE'} ? '已完成' : (${a.status == 'CANCELED'} ? '已取消' : '爽约'))">待就诊</span>
+                </td>
+                <td class="num muted small" th:text="${a.createTime != null ? #temporals.format(a.createTime,'yyyy-MM-dd HH:mm') : '—'}">—</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(appointments)}"><span class="icon">📋</span>没有符合条件的预约</div>
+    </div>
+    <div class="table-summary">
+        <span>本页挂号费合计：<b class="price" th:text="|¥${totalFee}|">¥0</b></span>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

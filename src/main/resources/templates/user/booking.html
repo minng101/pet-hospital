@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('预约挂号')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('doctors')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="page-head">
+        <div>
+            <h1>预约挂号</h1>
+            <p class="sub">医生：<b th:text="|${doctor.name} · ${doctor.department} · ${doctor.title}|">王医生</b></p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/doctors/{id}(id=${doctor.id})}">返回医生主页</a>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 320px">
+        <form class="card" th:action="@{/user/booking}" method="post">
+            <div class="card-title"><h2>选择就诊信息</h2></div>
+
+            <div class="alert alert-err" th:if="${#lists.isEmpty(pets)}">
+                您还没有宠物档案，请先 <a th:href="@{/user/pets/form}" style="text-decoration:underline">创建宠物档案</a>
+            </div>
+
+            <div class="form">
+                <div class="field">
+                    <label>就诊宠物 *</label>
+                    <select class="select" name="petId" required>
+                        <option value="" disabled selected>请选择宠物</option>
+                        <option th:each="p : ${pets}" th:value="${p.id}"
+                                th:text="|${p.name}（${p.breed}）|">豆豆</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>出诊时段 *</label>
+                    <div class="schedule-grid">
+                        <label class="schedule-item" th:each="s : ${schedules}"
+                               th:classappend="${s.booked >= s.capacity} ? 'disabled'">
+                            <input type="radio" name="scheduleId" th:value="${s.id}"
+                                   th:checked="${scheduleId != null and scheduleId == s.id}"
+                                   th:disabled="${s.booked >= s.capacity}" required>
+                            <div class="date" th:text="${#temporals.format(s.workDate,'MM月dd日 EEEE')}">日期</div>
+                            <div class="slot" th:text="${s.period == 'AM' ? '上午' : '下午'}">上午</div>
+                            <div class="muted small" th:text="|余号 ${s.capacity - s.booked}/${s.capacity}|">余号</div>
+                        </label>
+                    </div>
+                    <div class="empty" th:if="${#lists.isEmpty(schedules)}"><span class="icon">📅</span>暂无可用时段</div>
+                </div>
+
+                <div class="field">
+                    <label>症状描述</label>
+                    <textarea class="textarea" name="symptom" placeholder="请简单描述宠物的症状、持续时间、是否用药等"></textarea>
+                    <div class="hint">描述越详细，医生接诊时越有准备</div>
+                </div>
+
+                <button class="btn btn-primary" type="submit">确认预约</button>
+            </div>
+        </form>
+
+        <aside class="card" style="align-self:start">
+            <div class="card-title"><h3>挂号说明</h3></div>
+            <dl class="kv">
+                <dt>挂号费</dt><dd class="price" th:text="|¥${doctor.visitFee}|">¥38</dd>
+                <dt>就诊科室</dt><dd th:text="${doctor.department}">内科</dd>
+                <dt>擅长</dt><dd th:text="${doctor.specialty}">—</dd>
+            </dl>
+            <div class="divider"></div>
+            <ul class="muted small" style="padding-left:16px;line-height:1.9">
+                <li>请提前 10 分钟到院前台报到</li>
+                <li>就诊前一天可在“我的预约”中取消</li>
+                <li>同一宠物同一天同一时段只能预约一次</li>
+            </ul>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的宠物')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('pets')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="page-head">
+        <div><h1>我的宠物</h1><p class="sub">宠物档案是预约挂号和病历归属的基础</p></div>
+        <a class="btn btn-primary" th:href="@{/user/pets/form}">+ 新增宠物</a>
+    </div>
+
+    <div class="grid grid-3">
+        <div class="card" th:each="p : ${pets}">
+            <div class="doc-head">
+                <div class="avatar" th:text="${p.species == 'CAT'} ? '🐱' : (${p.species == 'DOG'} ? '🐶' : '🐾')">🐶</div>
+                <div>
+                    <h3 style="margin:0" th:text="${p.name}">豆豆</h3>
+                    <div class="doc-meta" th:text="|${p.breed} · ${p.gender == 'M' ? '公' : '母'}|">金毛 · 公</div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <dl class="kv">
+                <dt>出生日期</dt><dd th:text="${p.birthday != null ? #temporals.format(p.birthday,'yyyy-MM-dd') : '未填写'}">—</dd>
+                <dt>体重</dt><dd th:text="|${p.weight != null ? p.weight : '—'} kg|">28 kg</dd>
+                <dt>绝育</dt><dd th:text="${p.sterilized == 1 ? '已绝育' : '未绝育'}">未绝育</dd>
+                <dt>备注</dt><dd th:text="${p.remark ?: '无'}">无</dd>
+            </dl>
+            <div class="row mt-16">
+                <a class="btn btn-sm btn-ghost" th:href="@{/user/pets/form(id=${p.id})}">编辑</a>
+                <a class="btn btn-sm btn-primary" th:href="@{/doctors}">去预约</a>
+                <form th:action="@{/user/pets/{id}/delete(id=${p.id})}" method="post"
+                      onsubmit="return confirm('确定删除该宠物档案吗？')">
+                    <button class="btn btn-sm btn-danger" type="submit">删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card empty" th:if="${#lists.isEmpty(pets)}">
+        <span class="icon">🐾</span>
+        还没有宠物档案，<a th:href="@{/user/pets/form}" style="color:#0f766e">立即创建</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

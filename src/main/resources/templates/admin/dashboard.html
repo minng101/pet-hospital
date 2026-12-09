@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('运营看板')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('admin')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div th:replace="~{fragments/console :: adminNav('dashboard')}"></div>
+
+    <div class="page-head">
+        <div><h1>运营看板</h1><p class="sub">医院今日运营概览</p></div>
+        <a class="btn btn-ghost" th:href="@{/admin/appointments}">查看全部预约</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat accent">
+            <div class="label">今日待就诊</div>
+            <div class="value" th:text="${todayCount}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">待处理预约</div>
+            <div class="value" th:text="${pendingCount}">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">在院宠物</div>
+            <div class="value"><span th:text="${inHospital}">0</span> <span>只</span></div>
+        </div>
+        <div class="stat">
+            <div class="label">本月营收</div>
+            <div class="value">¥<span th:text="${#numbers.formatDecimal(monthRevenue,1,'COMMA',2,'POINT')}">0.00</span></div>
+        </div>
+    </div>
+
+    <div class="grid grid-2 mt-16">
+        <div class="card">
+            <div class="card-title"><h2>科室医生分布</h2></div>
+            <div th:each="e : ${deptStats}" style="margin-bottom:10px">
+                <div class="spread small"><span th:text="${e.key}">内科</span><span class="muted" th:text="|${e.value} 位|">1 位</span></div>
+                <div style="height:8px;background:#eef4f2;border-radius:999px;overflow:hidden">
+                    <div style="height:100%;background:linear-gradient(90deg,#0f766e,#14b8a6);border-radius:999px"
+                         th:style="|width: ${e.value * 24}px; max-width:100%|"></div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="row small">
+                <span class="chip">医生 <b th:text="${doctorCount}">0</b></span>
+                <span class="chip">注册用户 <b th:text="${userCount}">0</b></span>
+                <span class="chip">在册宠物 <b th:text="${petCount}">0</b></span>
+                <span class="chip">累计接诊 <b th:text="${doneCount}">0</b></span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><h2>库存预警</h2><a class="btn btn-sm btn-ghost" th:href="@{/admin/medicines}">去补货</a></div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>药品</th><th>库存</th><th>预警值</th></tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${lowStock}">
+                        <td th:text="${m.name}">药品</td>
+                        <td><span class="badge badge-red" th:text="|${m.stock} ${m.unit}|">3 盒</span></td>
+                        <td class="muted" th:text="${m.warnStock}">10</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${#lists.isEmpty(lowStock)}"><span class="icon">✅</span>库存充足，暂无预警</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card table-wrap mt-16" style="padding:0">
+        <div class="card-title" style="padding:16px 18px 0"><h2>最近预约</h2></div>
+        <table class="table">
+            <thead><tr><th>单号</th><th>宠物</th><th>医生</th><th>日期</th><th>状态</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${recent}">
+                <td class="num small" th:text="${a.orderNo}">AP001</td>
+                <td th:text="${a.petName}">豆豆</td>
+                <td th:text="|${a.doctorName}（${a.department}）|">王医生</td>
+                <td class="num" th:text="${a.visitDate != null ? #temporals.format(a.visitDate,'yyyy-MM-dd') : '—'}">—</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${a.status == 'BOOKED'} ? 'badge-amber' : (${a.status == 'DONE'} ? 'badge-green' : 'badge-gray')"
+                          th:text="${a.status == 'BOOKED'} ? '待就诊' : (${a.status == 'DONE'} ? '已完成' : (${a.status == 'CANCELED'} ? '已取消' : '爽约'))">待就诊</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(recent)}"><span class="icon">📋</span>暂无预约</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

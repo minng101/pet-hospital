@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的排班')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('schedule')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/console :: doctorNav('schedule')}"></div>
+    <div class="page-head">
+        <div><h1>我的排班</h1><p class="sub" th:text="|${doctor.name} · ${doctor.department}|">王医生</p></div>
+        <a class="btn btn-ghost" th:href="@{/doctor/workbench}">回到工作台</a>
+    </div>
+
+    <div class="card table-wrap" style="padding:0">
+        <table class="table">
+            <thead><tr><th>日期</th><th>时段</th><th>号源</th><th>已约</th><th>状态</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${schedules}">
+                <td class="num" th:text="${#temporals.format(s.workDate,'yyyy-MM-dd EEEE')}">2026-03-05</td>
+                <td th:text="${s.period == 'AM' ? '上午 08:00—12:00' : '下午 13:30—17:30'}">上午</td>
+                <td class="num" th:text="${s.capacity}">6</td>
+                <td class="num">
+                    <span th:text="|${s.booked}/${s.capacity}|">0/6</span>
+                    <span class="badge badge-amber" th:if="${s.booked >= s.capacity}">已满</span>
+                </td>
+                <td><span class="badge badge-green" th:if="${s.status == 1}">出诊</span>
+                    <span class="badge badge-gray" th:unless="${s.status == 1}">停诊</span></td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(schedules)}"><span class="icon">📅</span>暂无排班，请联系管理员生成</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

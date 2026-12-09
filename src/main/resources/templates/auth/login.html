@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('登录')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('')}"></header>
+
+<div class="auth-wrap">
+    <aside class="auth-aside">
+        <h2>欢迎回到仁心宠物医院</h2>
+        <p>登录后可管理宠物档案、在线预约、查看电子病历与疫苗计划。</p>
+        <ul>
+            <li>客户：预约挂号、查看病历</li>
+            <li>医生：接诊开方、查看排班</li>
+            <li>管理员：运营看板、药品与住院管理</li>
+        </ul>
+    </aside>
+    <main class="auth-main">
+        <div class="auth-box">
+            <h1>账号登录</h1>
+            <p class="muted small">还没有账号？<a th:href="@{/auth/register}" style="color:#0f766e">立即注册</a></p>
+
+            <div class="alert alert-ok" th:if="${success}" th:text="${success}"></div>
+            <div class="alert alert-err" th:if="${error}" th:text="${error}"></div>
+
+            <form class="form mt-16" th:action="@{/auth/login}" method="post">
+                <input type="hidden" name="redirect" th:value="${redirect}">
+                <div class="field">
+                    <label>用户名</label>
+                    <input class="input" name="username" th:value="${username}" placeholder="请输入用户名" required>
+                </div>
+                <div class="field">
+                    <label>密码</label>
+                    <input class="input" type="password" name="password" placeholder="请输入密码" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">登录</button>
+            </form>
+
+            <div class="demo-list">
+                <b>演示账号（密码均为 123456）</b><br>
+                <span th:each="a : ${demoAccounts}" th:text="${a}" style="display:block">admin</span>
+            </div>
+        </div>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

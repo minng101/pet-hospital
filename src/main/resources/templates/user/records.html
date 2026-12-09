@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('就诊记录')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('appointments')}"></header>
+
+<main class="container page">
+    <div class="page-head">
+        <div><h1>就诊记录</h1><p class="sub">电子病历长期保存，复诊时可直接向医生出示</p></div>
+    </div>
+
+    <div class="card table-wrap" style="padding:0">
+        <table class="table">
+            <thead><tr><th>就诊时间</th><th>宠物</th><th>医生</th><th>诊断</th><th>费用</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${records}">
+                <td class="num" th:text="${#temporals.format(r.createTime,'yyyy-MM-dd HH:mm')}">2026-01-01</td>
+                <td th:text="${r.petName}">豆豆</td>
+                <td th:text="${r.doctorName}">王医生</td>
+                <td th:text="${r.diagnosis ?: '—'}">诊断</td>
+                <td class="num" th:text="|¥${r.totalFee}|">¥0</td>
+                <td><a class="btn btn-sm btn-ghost" th:href="@{/user/records/{id}(id=${r.id})}">查看详情</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(records)}"><span class="icon">📄</span>暂无就诊记录</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('首页')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('home')}"></header>
+
+<main class="container">
+    <section class="hero">
+        <h1>让每一次就诊，都有温度</h1>
+        <p>内科、外科、皮肤科、影像科、牙科、中兽医六大科室在线，支持宠物建档、分时段预约、电子病历与疫苗提醒。</p>
+        <div class="row">
+            <a class="btn btn-accent" th:href="@{/doctors}">预约挂号</a>
+            <a class="btn btn-ghost" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff"
+               th:href="@{/user/appointments}" th:if="${loginUser != null}">我的预约</a>
+            <a class="btn btn-ghost" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff"
+               th:href="@{/auth/login}" th:if="${loginUser == null}">登录后预约</a>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat"><b th:text="${petCount}">0</b><span>在册宠物</span></div>
+            <div class="hero-stat"><b th:text="${doctorCount}">0</b><span>在岗医生</span></div>
+            <div class="hero-stat"><b th:text="${servedCount}">0</b><span>累计接诊</span></div>
+            <div class="hero-stat"><b th:text="${todayCount}">0</b><span>今日待诊</span></div>
+        </div>
+    </section>
+
+    <section class="mt-16">
+        <div class="row" style="gap:8px;margin-bottom:14px">
+            <span class="muted small">科室：</span>
+            <a class="chip" th:each="d : ${departments}" th:href="@{/doctors(dept=${d})}" th:text="${d}">内科</a>
+        </div>
+    </section>
+
+    <section class="mt-16">
+        <div class="page-head">
+            <div>
+                <h1>医生团队</h1>
+                <p class="sub">按科室查看医生，选择出诊时段在线预约</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" th:href="@{/doctors}">查看全部 →</a>
+        </div>
+        <div class="grid grid-4">
+            <a class="doc-card" th:each="d : ${doctors}" th:href="@{/doctors/{id}(id=${d.id})}">
+                <div class="doc-head">
+                    <div class="avatar" th:text="${#strings.substring(d.name,0,1)}">王</div>
+                    <div>
+                        <h3 th:text="${d.name}">王医生</h3>
+                        <div class="doc-meta" th:text="|${d.department} · ${d.title}|">内科 · 主任医师</div>
+                    </div>
+                </div>
+                <div class="doc-specialty" th:text="${d.specialty}">擅长...</div>
+                <div class="doc-foot">
+                    <span class="muted" th:text="|好评 ${d.ratingAvg != 0 ? #numbers.formatDecimal(d.ratingAvg,1,1) : '—'} · ${d.reviewCount} 条|">好评</span>
+                    <span class="price" th:text="|¥${d.visitFee}|">¥38</span>
+                </div>
+            </a>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(doctors)}">
+            <span class="icon">🏥</span>暂无医生信息
+        </div>
+    </section>
+
+    <section class="mt-16">
+        <div class="page-head"><div><h1>就诊流程</h1><p class="sub">四步完成一次完整的到院就诊</p></div></div>
+        <div class="steps">
+            <div class="step"><b>1</b><div><strong>建立宠物档案</strong><div class="muted small">填写品种、体重、过敏史</div></div></div>
+            <div class="step"><b>2</b><div><strong>选择医生与时段</strong><div class="muted small">按科室挑选，实时查看余号</div></div></div>
+            <div class="step"><b>3</b><div><strong>到院就诊</strong><div class="muted small">医生接诊并生成电子病历</div></div></div>
+            <div class="step"><b>4</b><div><strong>取药与复诊</strong><div class="muted small">处方自动扣减药房库存</div></div></div>
+        </div>
+    </section>
+
+    <section class="mt-16 grid grid-2">
+        <div class="card">
+            <div class="card-title"><h2>医院公告</h2></div>
+            <div th:each="n : ${notices}" style="padding:12px 0;border-bottom:1px dashed #e3ebe8">
+                <div style="font-weight:600" th:text="${n.title}">公告</div>
+                <div class="muted small" th:text="${n.content}">内容</div>
+                <div class="muted small" th:text="|${n.author} · ${#temporals.format(n.createTime,'yyyy-MM-dd')}|">发布</div>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(notices)}"><span class="icon">📢</span>暂无公告</div>
+        </div>
+        <div class="card">
+            <div class="card-title"><h2>为什么选择我们</h2></div>
+            <ul style="padding-left:18px;color:#3f524d;line-height:2">
+                <li>六大专科医生在线排班，号源实时可见</li>
+                <li>电子病历长期保存，换医生也能看到历史诊断</li>
+                <li>疫苗到期自动提醒，不再错过接种时间</li>
+                <li>住院费用按天结算，账单公开透明</li>
+            </ul>
+            <div class="divider"></div>
+            <div class="muted small">演示账号：admin / doctor1 / user1，密码均为 123456</div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

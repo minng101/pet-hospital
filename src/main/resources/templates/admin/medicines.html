@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('药品库存')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('admin')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div th:replace="~{fragments/console :: adminNav('medicines')}"></div>
+
+    <div class="page-head">
+        <div><h1>药品库存</h1>
+            <p class="sub">共 <span th:text="${#lists.size(medicines)}">0</span> 种药品，<span class="badge badge-red" th:text="|${lowCount} 种低于预警|">0</span></p>
+        </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 340px">
+        <div class="card table-wrap" style="padding:0">
+            <table class="table">
+                <thead><tr><th>药品</th><th>分类</th><th>规格</th><th>单价</th><th>库存</th><th>入库/出库</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${medicines}">
+                    <td><b th:text="${m.name}">药品</b></td>
+                    <td class="muted" th:text="${m.category}">分类</td>
+                    <td class="muted small" th:text="${m.spec}">规格</td>
+                    <td class="num" th:text="|¥${m.price}|">¥0</td>
+                    <td>
+                        <span class="badge" th:classappend="${m.stock <= m.warnStock} ? 'badge-red' : 'badge-green'"
+                              th:text="|${m.stock} ${m.unit}|">10 盒</span>
+                    </td>
+                    <td>
+                        <form class="row" style="gap:4px" th:action="@{/admin/medicines/{id}/stock(id=${m.id})}" method="post">
+                            <input class="input" type="number" name="delta" value="10" style="width:70px;padding:5px 8px">
+                            <button class="btn btn-sm btn-ghost" type="submit">调整</button>
+                        </form>
+                    </td>
+                    <td class="actions">
+                        <a class="btn btn-sm btn-ghost" th:href="@{/admin/medicines(edit=${m.id})}">编辑</a>
+                        <form th:action="@{/admin/medicines/{id}/delete(id=${m.id})}" method="post"
+                              onsubmit="return confirm('确定删除该药品吗？')">
+                            <button class="btn btn-sm btn-danger" type="submit">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty" th:if="${#lists.isEmpty(medicines)}"><span class="icon">💊</span>暂无药品</div>
+        </div>
+
+        <aside class="card" style="align-self:start">
+            <div class="card-title">
+                <h3 th:text="${medicine.id == null} ? '新增药品' : '编辑药品'">新增药品</h3>
+                <a class="btn btn-sm btn-ghost" th:if="${medicine.id != null}" th:href="@{/admin/medicines}">取消</a>
+            </div>
+            <form class="form" th:action="@{/admin/medicines/save}" method="post">
+                <input type="hidden" name="id" th:value="${medicine.id}">
+                <div class="field">
+                    <label>药品名称 *</label>
+                    <input class="input" name="name" th:value="${medicine.name}" required>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>分类</label>
+                        <input class="input" name="category" th:value="${medicine.category}" placeholder="如：抗感染">
+                    </div>
+                    <div class="field">
+                        <label>规格</label>
+                        <input class="input" name="spec" th:value="${medicine.spec}" placeholder="如：250mg*10片">
+                    </div>
+                </div>
+                <div class="form-row-3">
+                    <div class="field">
+                        <label>单位</label>
+                        <input class="input" name="unit" th:value="${medicine.unit}" value="盒">
+                    </div>
+                    <div class="field">
+                        <label>单价</label>
+                        <input class="input" type="number" step="0.01" min="0" name="price" th:value="${medicine.price}" required>
+                    </div>
+                    <div class="field" th:if="${medicine.id == null}">
+                        <label>初始库存</label>
+                        <input class="input" type="number" min="0" name="stock" th:value="${medicine.stock}" value="0" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>库存预警值</label>
+                    <input class="input" type="number" min="0" name="warnStock" th:value="${medicine.warnStock}" value="10">
+                </div>
+                <button class="btn btn-primary" type="submit">保存</button>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

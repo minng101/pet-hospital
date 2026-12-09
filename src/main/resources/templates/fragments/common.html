@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · 仁心宠物医院|">仁心宠物医院</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="navbar(active)" class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">🐾</span>
+            <span class="brand-text">仁心宠物医院<em>RENXIN PET CLINIC</em></span>
+        </a>
+        <nav class="nav">
+            <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">首页</a>
+            <a th:href="@{/doctors}" th:classappend="${active == 'doctors'} ? 'active'">医生团队</a>
+
+            <th:block th:if="${loginUser != null and loginUser.role == 'USER'}">
+                <a th:href="@{/user/pets}" th:classappend="${active == 'pets'} ? 'active'">我的宠物</a>
+                <a th:href="@{/user/appointments}" th:classappend="${active == 'appointments'} ? 'active'">我的预约</a>
+                <a th:href="@{/user/vaccinations}" th:classappend="${active == 'vaccinations'} ? 'active'">疫苗提醒</a>
+            </th:block>
+
+            <th:block th:if="${loginUser != null and loginUser.role == 'DOCTOR'}">
+                <a th:href="@{/doctor/workbench}" th:classappend="${active == 'workbench'} ? 'active'">医生工作台</a>
+                <a th:href="@{/doctor/schedule}" th:classappend="${active == 'schedule'} ? 'active'">我的排班</a>
+            </th:block>
+
+            <th:block th:if="${loginUser != null and loginUser.role == 'ADMIN'}">
+                <a th:href="@{/admin/dashboard}" th:classappend="${active == 'admin'} ? 'active'">管理后台</a>
+            </th:block>
+        </nav>
+        <div class="nav">
+            <th:block th:if="${loginUser == null}">
+                <a class="nav-cta" th:href="@{/doctors}">立即预约</a>
+                <a th:href="@{/auth/login}">登录</a>
+                <a th:href="@{/auth/register}">注册</a>
+            </th:block>
+            <th:block th:if="${loginUser != null}">
+                <a th:href="@{/user/profile}" class="nav-user" th:text="|${loginUser.realName ?: loginUser.username}|">用户</a>
+                <a class="nav-cta" th:href="@{/auth/logout}">退出</a>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <div class="alert alert-ok" th:if="${msg}" th:text="${msg}"></div>
+    <div class="alert alert-err" th:if="${err}" th:text="${err}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container footer-inner">
+        <div>
+            <b>仁心宠物医院</b> · 营业时间 08:00—20:00（夜间急诊 24 小时）<br>
+            地址：杭州市西湖区文一西路 88 号 · 急诊电话 400-000-1234
+        </div>
+        <div style="text-align:right">
+            基于 Spring Boot 的宠物医院系统的设计与实现<br>
+            <span class="small">© 2026 Renxin Pet Clinic · 教学演示项目</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

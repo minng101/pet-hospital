@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('病历详情')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('appointments')}"></header>
+
+<main class="container page">
+    <div class="page-head">
+        <div>
+            <h1>电子病历</h1>
+            <p class="sub" th:text="|${record.petName} · ${record.doctorName} · ${#temporals.format(record.createTime,'yyyy-MM-dd HH:mm')}|">详情</p>
+        </div>
+        <button class="btn btn-ghost" type="button" onclick="window.print()">打印病历</button>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><h2>病情与诊断</h2></div>
+        <dl class="kv">
+            <dt>主诉</dt><dd th:text="${record.chiefComplaint ?: '—'}">—</dd>
+            <dt>诊断结果</dt><dd><b th:text="${record.diagnosis ?: '—'}">—</b></dd>
+            <dt>处置措施</dt><dd th:text="${record.treatment ?: '—'}">—</dd>
+            <dt>医嘱</dt><dd th:text="${record.advice ?: '—'}">—</dd>
+            <dt>复诊日期</dt><dd th:text="${record.revisitDate != null ? #temporals.format(record.revisitDate,'yyyy-MM-dd') : '无需复诊'}">—</dd>
+        </dl>
+        <div class="divider"></div>
+        <div class="kv" th:if="${pet != null}">
+            <dt>宠物</dt><dd th:text="|${pet.name}（${pet.breed}，${pet.weight} kg）|">豆豆</dd>
+            <dt>过敏史</dt><dd th:text="${pet.remark ?: '无'}">无</dd>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><h2>处方明细</h2></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>药品</th><th>数量</th><th>单价</th><th>小计</th><th>用法用量</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${items}">
+                    <td th:text="${i.medicineName}">药品</td>
+                    <td class="num" th:text="${i.quantity}">1</td>
+                    <td class="num" th:text="|¥${i.unitPrice}|">¥0</td>
+                    <td class="num" th:text="|¥${i.amount}|">¥0</td>
+                    <td class="muted small" th:text="${i.usageDesc ?: '遵医嘱'}">遵医嘱</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty" th:if="${#lists.isEmpty(items)}"><span class="icon">💊</span>本次就诊未开药</div>
+        </div>
+        <div class="divider"></div>
+        <div class="table-summary" style="justify-content:flex-end;font-size:14px">
+            <span>药费 <b th:text="|¥${record.medicineFee}|">¥0</b></span>
+            <span>其他费用 <b th:text="|¥${record.otherFee}|">¥0</b></span>
+            <span>合计 <b class="price" style="font-size:18px" th:text="|¥${record.totalFee}|">¥0</b></span>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="adminNav(active)" class="subnav">
+    <a th:href="@{/admin/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'">运营看板</a>
+    <a th:href="@{/admin/appointments}" th:classappend="${active == 'appointments'} ? 'active'">预约总览</a>
+    <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">用户管理</a>
+    <a th:href="@{/admin/pets}" th:classappend="${active == 'pets'} ? 'active'">宠物总览</a>
+    <a th:href="@{/admin/doctors}" th:classappend="${active == 'doctors'} ? 'active'">医生与排班</a>
+    <a th:href="@{/admin/medicines}" th:classappend="${active == 'medicines'} ? 'active'">药品库存</a>
+    <a th:href="@{/admin/hospitalizations}" th:classappend="${active == 'ward'} ? 'active'">住院管理</a>
+    <a th:href="@{/admin/notices}" th:classappend="${active == 'notices'} ? 'active'">公告管理</a>
+</nav>
+
+<nav th:fragment="doctorNav(active)" class="subnav">
+    <a th:href="@{/doctor/workbench}" th:classappend="${active == 'workbench'} ? 'active'">接诊工作台</a>
+    <a th:href="@{/doctor/schedule}" th:classappend="${active == 'schedule'} ? 'active'">我的排班</a>
+    <a th:href="@{/doctor/records}" th:classappend="${active == 'records'} ? 'active'">历史病历</a>
+</nav>
+
+</body>
+</html>

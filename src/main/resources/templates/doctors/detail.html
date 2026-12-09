@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('医生详情')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('doctors')}"></header>
+
+<main class="container page">
+    <div class="grid" style="grid-template-columns: 340px 1fr">
+        <aside class="card" style="align-self:start">
+            <div class="doc-head">
+                <div class="avatar" style="width:64px;height:64px;font-size:26px" th:text="${#strings.substring(doctor.name,0,1)}">王</div>
+                <div>
+                    <h2 style="margin:0" th:text="${doctor.name}">王医生</h2>
+                    <div class="doc-meta" th:text="|${doctor.department} · ${doctor.title}|">内科</div>
+                </div>
+            </div>
+            <div class="divider"></div>
+            <dl class="kv">
+                <dt>挂号费</dt><dd class="price" th:text="|¥${doctor.visitFee}|">¥38</dd>
+                <dt>平均评分</dt><dd th:text="|${doctor.ratingAvg != 0 ? #numbers.formatDecimal(doctor.ratingAvg,1,1) : '暂无'} · ${doctor.reviewCount} 条评价|">—</dd>
+                <dt>擅长</dt><dd th:text="${doctor.specialty}">擅长</dd>
+            </dl>
+            <div class="divider"></div>
+            <p class="muted small" th:text="${doctor.intro}">简介</p>
+            <a class="btn btn-primary btn-block mt-16" th:href="@{/user/booking(doctorId=${doctor.id})}">预约这位医生</a>
+        </aside>
+
+        <section class="card">
+            <div class="card-title">
+                <h2>未来 7 天出诊安排</h2>
+                <span class="muted small">灰色为已约满或停诊</span>
+            </div>
+            <div class="schedule-grid">
+                <div class="schedule-item" th:each="s : ${schedules}"
+                     th:classappend="${s.booked >= s.capacity or s.status == 0} ? 'disabled'">
+                    <div class="date" th:text="${#temporals.format(s.workDate,'MM月dd日 EEEE')}">日期</div>
+                    <div class="slot" th:text="${s.period == 'AM' ? '上午 08:00—12:00' : '下午 13:30—17:30'}">上午</div>
+                    <div class="muted small" th:text="|余号 ${s.capacity - s.booked}/${s.capacity}|">余号</div>
+                    <a class="btn btn-sm btn-ghost mt-10"
+                       th:if="${s.booked < s.capacity and s.status == 1}"
+                       th:href="@{/user/booking(doctorId=${doctor.id},scheduleId=${s.id})}">选择</a>
+                </div>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(schedules)}">
+                <span class="icon">📅</span>该医生暂未排班，请稍后再试
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

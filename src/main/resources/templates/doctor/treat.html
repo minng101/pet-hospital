@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('接诊')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('workbench')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="page-head">
+        <div>
+            <h1>接诊：<span th:text="${appointment.petName}">豆豆</span></h1>
+            <p class="sub" th:text="|单号 ${appointment.orderNo} · ${#temporals.format(appointment.visitDate,'yyyy-MM-dd')} ${appointment.period == 'AM' ? '上午' : '下午'} · 主人 ${appointment.userName}|">信息</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/doctor/workbench}">返回工作台</a>
+    </div>
+
+    <div class="alert alert-info" th:if="${record != null}">
+        该预约已生成病历，如需修改请前往历史病历查看。
+        <a th:href="@{/doctor/records/{id}(id=${record.id})}" style="text-decoration:underline">查看病历</a>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 300px 1fr">
+        <aside class="card" style="align-self:start">
+            <div class="card-title"><h3>宠物档案</h3></div>
+            <dl class="kv" th:if="${pet != null}">
+                <dt>昵称</dt><dd th:text="${pet.name}">豆豆</dd>
+                <dt>品种</dt><dd th:text="|${pet.breed}（${pet.species == 'CAT' ? '猫' : (pet.species == 'DOG' ? '犬' : '异宠')}）|">金毛</dd>
+                <dt>性别</dt><dd th:text="${pet.gender == 'M' ? '公' : '母'}">公</dd>
+                <dt>体重</dt><dd th:text="|${pet.weight} kg|">28</dd>
+                <dt>绝育</dt><dd th:text="${pet.sterilized == 1 ? '已绝育' : '未绝育'}">未绝育</dd>
+                <dt>过敏史</dt><dd th:text="${pet.remark ?: '无'}">无</dd>
+            </dl>
+            <div class="divider"></div>
+            <div class="muted small">客户主诉</div>
+            <p th:text="${appointment.symptom ?: '（客户未填写）'}">症状</p>
+        </aside>
+
+        <form class="card" th:action="@{/doctor/treat}" method="post" th:if="${record == null and appointment.status == 'BOOKED'}">
+            <input type="hidden" name="appointmentId" th:value="${appointment.id}">
+            <div class="card-title"><h2>填写电子病历</h2></div>
+            <div class="form">
+                <div class="field">
+                    <label>主诉 *</label>
+                    <input class="input" name="chiefComplaint" th:value="${appointment.symptom}" required>
+                </div>
+                <div class="field">
+                    <label>诊断结果 *</label>
+                    <input class="input" name="diagnosis" placeholder="如：急性胃肠炎" required>
+                </div>
+                <div class="field">
+                    <label>处置措施</label>
+                    <textarea class="textarea" name="treatment" placeholder="如：补液、止吐、禁食 12 小时"></textarea>
+                </div>
+                <div class="field">
+                    <label>医嘱</label>
+                    <textarea class="textarea" name="advice" placeholder="用药说明、饮食建议、复诊提醒"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>建议复诊日期</label>
+                        <input class="input" type="date" name="revisitDate">
+                    </div>
+                    <div class="field">
+                        <label>其他费用（检查、处置等）</label>
+                        <input class="input" type="number" step="0.01" min="0" name="otherFee" value="0">
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+                <div class="spread"><h3 style="margin:0">开具处方</h3><span class="muted small">勾选药品并填写数量与用法，提交后自动扣减库存</span></div>
+                <div class="table-wrap">
+                    <table class="table" id="medTable">
+                        <thead><tr><th style="width:52px">选择</th><th>药品</th><th>规格</th><th>单价</th><th>库存</th><th style="width:96px">数量</th><th>用法用量</th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${medicines}">
+                            <td><input type="checkbox" name="medicineIds" th:value="${m.id}" class="med-check"></td>
+                            <td>
+                                <div th:text="${m.name}">药品</div>
+                                <div class="muted small" th:text="${m.category}">分类</div>
+                            </td>
+                            <td class="muted small" th:text="${m.spec}">规格</td>
+                            <td class="num" th:text="|¥${m.price}|">¥0</td>
+                            <td class="num" th:text="|${m.stock} ${m.unit}|">10</td>
+                            <td><input class="input" type="number" min="1" value="1" name="quantities" disabled style="padding:6px 8px"></td>
+                            <td><input class="input" name="usages" placeholder="如：每日2次，每次1片" disabled style="padding:6px 8px"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row mt-16">
+                    <button class="btn btn-primary" type="submit">提交接诊</button>
+                    <a class="btn btn-ghost" th:href="@{/doctor/workbench}">取消</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="card" th:if="${record != null}">
+            <div class="card-title"><h2>已完成的病历</h2></div>
+            <dl class="kv">
+                <dt>诊断</dt><dd><b th:text="${record.diagnosis}">—</b></dd>
+                <dt>处置</dt><dd th:text="${record.treatment ?: '—'}">—</dd>
+                <dt>医嘱</dt><dd th:text="${record.advice ?: '—'}">—</dd>
+                <dt>费用</dt><dd th:text="|¥${record.totalFee}|">¥0</dd>
+            </dl>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.querySelectorAll('.med-check').forEach(function (box) {
+        box.addEventListener('change', function () {
+            var row = box.closest('tr');
+            row.querySelectorAll('input[name="quantities"], input[name="usages"]').forEach(function (el) {
+                el.disabled = !box.checked;
+            });
+        });
+    });
+</script>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

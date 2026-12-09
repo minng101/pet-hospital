@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('医生与排班')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('admin')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div th:replace="~{fragments/console :: adminNav('doctors')}"></div>
+
+    <div class="page-head">
+        <div><h1>医生与排班</h1><p class="sub">共 <span th:text="${#lists.size(doctors)}">0</span> 位医生</p></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 360px">
+        <div class="card table-wrap" style="padding:0">
+            <table class="table">
+                <thead><tr><th>姓名</th><th>科室</th><th>职称</th><th>挂号费</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${doctors}">
+                    <td><b th:text="${d.name}">王医生</b></td>
+                    <td th:text="${d.department}">内科</td>
+                    <td class="muted" th:text="${d.title}">主任医师</td>
+                    <td class="num" th:text="|¥${d.visitFee}|">¥38</td>
+                    <td>
+                        <span class="badge badge-green" th:if="${d.status == 1}">在岗</span>
+                        <span class="badge badge-gray" th:unless="${d.status == 1}">停诊</span>
+                    </td>
+                    <td class="actions">
+                        <a class="btn btn-sm btn-ghost" th:href="@{/admin/doctors(edit=${d.id})}">编辑</a>
+                        <form th:action="@{/admin/doctors/{id}/toggle(id=${d.id})}" method="post">
+                            <button class="btn btn-sm btn-ghost" type="submit"
+                                    th:text="${d.status == 1} ? '停诊' : '复诊'">停诊</button>
+                        </form>
+                        <form th:action="@{/admin/schedules/generate}" method="post" class="row" style="gap:4px">
+                            <input type="hidden" name="doctorId" th:value="${d.id}">
+                            <input type="hidden" name="days" value="7">
+                            <input type="hidden" name="capacity" value="6">
+                            <button class="btn btn-sm btn-primary" type="submit">生成7天排班</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty" th:if="${#lists.isEmpty(doctors)}"><span class="icon">🩺</span>暂无医生</div>
+        </div>
+
+        <aside class="card" style="align-self:start">
+            <div class="card-title">
+                <h3 th:text="${doctor.id == null} ? '新增医生' : '编辑医生'">新增医生</h3>
+                <a class="btn btn-sm btn-ghost" th:if="${doctor.id != null}" th:href="@{/admin/doctors}">取消编辑</a>
+            </div>
+            <form class="form" th:action="@{/admin/doctors/save}" method="post">
+                <input type="hidden" name="id" th:value="${doctor.id}">
+                <div class="form-row">
+                    <div class="field">
+                        <label>姓名 *</label>
+                        <input class="input" name="name" th:value="${doctor.name}" required>
+                    </div>
+                    <div class="field">
+                        <label>职称</label>
+                        <input class="input" name="title" th:value="${doctor.title}" placeholder="如：主治医师">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>科室 *</label>
+                        <select class="select" name="department">
+                            <option th:each="dp : ${departments}" th:value="${dp}" th:text="${dp}"
+                                    th:selected="${doctor.department == dp}">内科</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>挂号费（元）</label>
+                        <input class="input" type="number" step="0.01" min="0" name="visitFee" th:value="${doctor.visitFee}" value="30">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>擅长领域</label>
+                    <input class="input" name="specialty" th:value="${doctor.specialty}">
+                </div>
+                <div class="field">
+                    <label>医生简介</label>
+                    <textarea class="textarea" name="intro">[[${doctor.intro}]]</textarea>
+                </div>
+                <button class="btn btn-primary" type="submit">保存</button>
+            </form>
+            <div class="hint mt-10">提示：新增医生后，点击列表中“生成7天排班”即可让客户看到号源。</div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

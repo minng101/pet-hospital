@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('宠物档案')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('pets')}"></header>
+
+<main class="container page">
+    <div class="page-head">
+        <div>
+            <h1 th:text="${pet.id == null} ? '新增宠物' : '编辑宠物'">新增宠物</h1>
+            <p class="sub">完整的信息有助于医生做出更准确的判断</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/user/pets}">返回列表</a>
+    </div>
+
+    <div class="card" style="max-width:760px">
+        <form class="form" th:action="@{/user/pets/save}" method="post">
+            <input type="hidden" name="id" th:value="${pet.id}">
+            <div class="form-row">
+                <div class="field">
+                    <label>宠物昵称 *</label>
+                    <input class="input" name="name" th:value="${pet.name}" required placeholder="如：豆豆">
+                </div>
+                <div class="field">
+                    <label>物种</label>
+                    <select class="select" name="species">
+                        <option value="DOG" th:selected="${pet.species == 'DOG' or pet.species == null}">犬</option>
+                        <option value="CAT" th:selected="${pet.species == 'CAT'}">猫</option>
+                        <option value="OTHER" th:selected="${pet.species == 'OTHER'}">异宠</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row-3">
+                <div class="field">
+                    <label>品种</label>
+                    <input class="input" name="breed" th:value="${pet.breed}" placeholder="如：金毛寻回犬">
+                </div>
+                <div class="field">
+                    <label>性别</label>
+                    <select class="select" name="gender">
+                        <option value="M" th:selected="${pet.gender == 'M' or pet.gender == null}">公</option>
+                        <option value="F" th:selected="${pet.gender == 'F'}">母</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>体重（kg）</label>
+                    <input class="input" type="number" step="0.1" min="0" name="weight" th:value="${pet.weight}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="field">
+                    <label>出生日期</label>
+                    <input class="input" type="date" name="birthdayText"
+                           th:value="${pet.birthday != null ? #temporals.format(pet.birthday,'yyyy-MM-dd') : ''}">
+                </div>
+                <div class="field">
+                    <label>绝育情况</label>
+                    <select class="select" name="sterilized">
+                        <option value="0" th:selected="${pet.sterilized == null or pet.sterilized == 0}">未绝育</option>
+                        <option value="1" th:selected="${pet.sterilized == 1}">已绝育</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label>备注 / 过敏史</label>
+                <textarea class="textarea" name="remark" placeholder="如：对青霉素过敏、性格胆小等">[[${pet.remark}]]</textarea>
+            </div>
+            <div class="row">
+                <button class="btn btn-primary" type="submit">保存档案</button>
+                <a class="btn btn-ghost" th:href="@{/user/pets}">取消</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('个人中心')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="page-head"><div><h1>个人中心</h1><p class="sub">维护联系方式，方便医院在就诊前与您确认</p></div></div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <div class="card-title"><h2>基本资料</h2><span class="badge badge-teal" th:text="${user.role}">USER</span></div>
+            <form class="form" th:action="@{/user/profile}" method="post">
+                <div class="field">
+                    <label>登录账号</label>
+                    <input class="input" th:value="${user.username}" disabled>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>真实姓名</label>
+                        <input class="input" name="realName" th:value="${user.realName}" required>
+                    </div>
+                    <div class="field">
+                        <label>手机号</label>
+                        <input class="input" name="phone" th:value="${user.phone}">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>邮箱</label>
+                    <input class="input" name="email" th:value="${user.email}">
+                </div>
+                <button class="btn btn-primary" type="submit">保存资料</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><h2>修改密码</h2></div>
+            <form class="form" th:action="@{/user/password}" method="post">
+                <div class="field">
+                    <label>原密码</label>
+                    <input class="input" type="password" name="oldPassword" required>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>新密码</label>
+                        <input class="input" type="password" name="newPassword" minlength="6" required>
+                    </div>
+                    <div class="field">
+                        <label>确认新密码</label>
+                        <input class="input" type="password" name="confirmPassword" minlength="6" required>
+                    </div>
+                </div>
+                <button class="btn btn-ghost" type="submit">修改密码</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

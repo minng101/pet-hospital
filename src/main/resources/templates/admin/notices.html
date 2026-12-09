@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('公告管理')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('admin')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div th:replace="~{fragments/console :: adminNav('notices')}"></div>
+
+    <div class="page-head"><div><h1>公告管理</h1><p class="sub">公告会展示在首页，用于告知停诊、活动等信息</p></div></div>
+
+    <div class="grid" style="grid-template-columns: 1fr 340px">
+        <div class="card">
+            <div th:each="n : ${notices}" style="padding:14px 0;border-bottom:1px dashed #e3ebe8">
+                <div class="spread">
+                    <b th:text="${n.title}">标题</b>
+                    <form th:action="@{/admin/notices/{id}/delete(id=${n.id})}" method="post"
+                          onsubmit="return confirm('确定删除该公告吗？')">
+                        <button class="btn btn-sm btn-danger" type="submit">删除</button>
+                    </form>
+                </div>
+                <div class="muted small" th:text="${n.content}">内容</div>
+                <div class="muted small" th:text="|${n.author} · ${n.createTime != null ? #temporals.format(n.createTime,'yyyy-MM-dd HH:mm') : ''}|">发布</div>
+            </div>
+            <div class="empty" th:if="${#lists.isEmpty(notices)}"><span class="icon">📢</span>暂无公告</div>
+        </div>
+
+        <aside class="card" style="align-self:start">
+            <div class="card-title"><h3>发布公告</h3></div>
+            <form class="form" th:action="@{/admin/notices/save}" method="post">
+                <div class="field">
+                    <label>标题 *</label>
+                    <input class="input" name="title" required>
+                </div>
+                <div class="field">
+                    <label>内容 *</label>
+                    <textarea class="textarea" name="content" style="min-height:120px" required></textarea>
+                </div>
+                <button class="btn btn-primary" type="submit">发布</button>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('医生工作台')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('workbench')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div th:replace="~{fragments/console :: doctorNav('workbench')}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1>接诊工作台</h1>
+            <p class="sub" th:text="|${doctor.name} · ${doctor.department} · ${doctor.title}|">王医生 · 内科</p>
+        </div>
+        <a class="btn btn-ghost" th:href="@{/doctor/schedule}">查看我的排班</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat accent"><div class="label">今日待接诊</div><div class="value" th:text="${todayCount}">0</div></div>
+        <div class="stat"><div class="label">后续预约</div><div class="value" th:text="${pendingCount}">0</div></div>
+        <div class="stat"><div class="label">累计接诊</div><div class="value" th:text="${doneCount}">0</div></div>
+        <div class="stat"><div class="label">挂号费</div><div class="value" th:text="|¥${doctor.visitFee}|">¥38</div></div>
+    </div>
+
+    <div class="card mt-16 table-wrap" style="padding:0">
+        <div class="card-title" style="padding:16px 18px 0"><h2>今日候诊</h2><span class="muted small">按时间段排序</span></div>
+        <table class="table">
+            <thead><tr><th>时段</th><th>宠物</th><th>主人</th><th>症状描述</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${todayList}">
+                <td th:text="${a.period == 'AM' ? '上午' : '下午'}">上午</td>
+                <td><b th:text="${a.petName}">豆豆</b></td>
+                <td th:text="${a.userName}">张小明</td>
+                <td class="muted small" th:text="${a.symptom ?: '—'}">—</td>
+                <td>
+                    <div class="actions">
+                        <a class="btn btn-sm btn-primary" th:href="@{/doctor/treat/{id}(id=${a.id})}">接诊</a>
+                        <form th:action="@{/doctor/appointments/{id}/noshow(id=${a.id})}" method="post"
+                              onsubmit="return confirm('确认标记为爽约吗？')">
+                            <button class="btn btn-sm btn-ghost" type="submit">爽约</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(todayList)}"><span class="icon">☕</span>今天暂时没有候诊的宠物</div>
+    </div>
+
+    <div class="grid grid-2 mt-16">
+        <div class="card table-wrap" style="padding:0">
+            <div class="card-title" style="padding:16px 18px 0"><h2>后续预约</h2></div>
+            <table class="table">
+                <thead><tr><th>日期</th><th>时段</th><th>宠物</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${pending}">
+                    <td class="num" th:text="${#temporals.format(a.visitDate,'MM-dd')}">03-05</td>
+                    <td th:text="${a.period == 'AM' ? '上午' : '下午'}">上午</td>
+                    <td th:text="${a.petName}">豆豆</td>
+                    <td class="muted small" th:text="${a.symptom ?: '—'}">—</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty" th:if="${#lists.isEmpty(pending)}"><span class="icon">📅</span>暂无后续预约</div>
+        </div>
+
+        <div class="card table-wrap" style="padding:0">
+            <div class="card-title" style="padding:16px 18px 0"><h2>最近完成的接诊</h2>
+                <a class="btn btn-sm btn-ghost" th:href="@{/doctor/records}">全部病历</a></div>
+            <table class="table">
+                <thead><tr><th>日期</th><th>宠物</th><th>诊断</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${recent}">
+                    <td class="num" th:text="${#temporals.format(a.visitDate,'MM-dd')}">03-05</td>
+                    <td th:text="${a.petName}">豆豆</td>
+                    <td class="muted small" th:text="${a.symptom ?: '—'}">—</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty" th:if="${#lists.isEmpty(recent)}"><span class="icon">📄</span>暂无记录</div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

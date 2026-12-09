@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('住院管理')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('admin')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div th:replace="~{fragments/console :: adminNav('ward')}"></div>
+
+    <div class="page-head">
+        <div><h1>住院管理</h1><p class="sub">在院 <span th:text="${inCount}">0</span> 只宠物</p></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 340px">
+        <div class="card table-wrap" style="padding:0">
+            <table class="table">
+                <thead><tr><th>宠物</th><th>主治医生</th><th>病房</th><th>入院日期</th><th>天数</th><th>每日费用</th><th>累计</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="h : ${list}">
+                    <td><b th:text="${h.petName}">豆豆</b></td>
+                    <td th:text="${h.doctorName}">李医生</td>
+                    <td th:text="${h.ward}">A-03</td>
+                    <td class="num" th:text="${h.inDate != null ? #temporals.format(h.inDate,'MM-dd') : '—'}">03-01</td>
+                    <td class="num" th:text="|${h.days} 天|">3 天</td>
+                    <td class="num" th:text="|¥${h.dailyFee}|">¥120</td>
+                    <td class="num" th:text="|¥${h.totalFee}|">¥360</td>
+                    <td>
+                        <span class="badge badge-amber" th:if="${h.status == 'IN'}">在院</span>
+                        <span class="badge badge-gray" th:unless="${h.status == 'IN'}">已出院</span>
+                    </td>
+                    <td>
+                        <form th:if="${h.status == 'IN'}" th:action="@{/admin/hospitalizations/{id}/discharge(id=${h.id})}"
+                              method="post" onsubmit="return confirm('确认办理出院并结算费用吗？')">
+                            <button class="btn btn-sm btn-primary" type="submit">办理出院</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="empty" th:if="${#lists.isEmpty(list)}"><span class="icon">🏥</span>暂无住院记录</div>
+        </div>
+
+        <aside class="card" style="align-self:start">
+            <div class="card-title"><h3>住院登记</h3></div>
+            <form class="form" th:action="@{/admin/hospitalizations/admit}" method="post">
+                <div class="field">
+                    <label>宠物 *</label>
+                    <select class="select" name="petId" required>
+                        <option th:each="p : ${pets}" th:value="${p.id}"
+                                th:text="|${p.name}（${p.ownerName}）|">豆豆</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>主治医生 *</label>
+                    <select class="select" name="doctorId" required>
+                        <option th:each="d : ${doctors}" th:value="${d.id}"
+                                th:text="|${d.name} · ${d.department}|">李医生</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="field">
+                        <label>病房号 *</label>
+                        <input class="input" name="ward" placeholder="如：A-03" required>
+                    </div>
+                    <div class="field">
+                        <label>每日费用</label>
+                        <input class="input" type="number" step="0.01" min="0" name="dailyFee" value="120">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>入院原因</label>
+                    <textarea class="textarea" name="reason" placeholder="病情、需要观察的项目"></textarea>
+                </div>
+                <button class="btn btn-primary" type="submit">登记住院</button>
+            </form>
+            <div class="hint mt-10">出院时按“住院天数 × 每日费用”自动结算。</div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

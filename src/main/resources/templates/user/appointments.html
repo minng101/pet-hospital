@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的预约')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('appointments')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="page-head">
+        <div><h1>我的预约</h1><p class="sub">共 <span th:text="${#lists.size(appointments)}">0</span> 条记录，其中待就诊 <span th:text="${bookedCount}">0</span> 条</p></div>
+        <a class="btn btn-primary" th:href="@{/doctors}">+ 新的预约</a>
+    </div>
+
+    <div class="tabs">
+        <a th:href="@{/user/appointments(status='ALL')}" th:classappend="${status == 'ALL'} ? 'active'">全部</a>
+        <a th:href="@{/user/appointments(status='BOOKED')}" th:classappend="${status == 'BOOKED'} ? 'active'">待就诊</a>
+        <a th:href="@{/user/appointments(status='DONE')}" th:classappend="${status == 'DONE'} ? 'active'">已完成</a>
+        <a th:href="@{/user/appointments(status='CANCELED')}" th:classappend="${status == 'CANCELED'} ? 'active'">已取消</a>
+    </div>
+
+    <div class="card table-wrap" style="padding:0">
+        <table class="table">
+            <thead>
+            <tr><th>单号</th><th>宠物</th><th>医生</th><th>就诊时间</th><th>症状</th><th>挂号费</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${appointments}">
+                <td class="num small" th:text="${a.orderNo}">AP001</td>
+                <td th:text="${a.petName}">豆豆</td>
+                <td>
+                    <div th:text="${a.doctorName}">王医生</div>
+                    <div class="muted small" th:text="${a.department}">内科</div>
+                </td>
+                <td class="num" th:text="|${#temporals.format(a.visitDate,'MM-dd')} ${a.period == 'AM' ? '上午' : '下午'}|">03-05 上午</td>
+                <td class="muted small" th:text="${a.symptom ?: '—'}">—</td>
+                <td class="num" th:text="|¥${a.fee}|">¥38</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${a.status == 'BOOKED'} ? 'badge-amber' : (${a.status == 'DONE'} ? 'badge-green' : 'badge-gray')"
+                          th:text="${a.status == 'BOOKED'} ? '待就诊' : (${a.status == 'DONE'} ? '已完成' : (${a.status == 'CANCELED'} ? '已取消' : '爽约'))">待就诊</span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <form th:if="${a.status == 'BOOKED'}" th:action="@{/user/appointments/{id}/cancel(id=${a.id})}" method="post"
+                              onsubmit="return confirm('确认取消这次预约吗？')">
+                            <button class="btn btn-sm btn-danger" type="submit">取消</button>
+                        </form>
+                        <a class="btn btn-sm btn-ghost" th:if="${a.status == 'DONE' and a.recordId != null}"
+                           th:href="@{/user/records/{id}(id=${a.recordId})}">看病历</a>
+                        <button class="btn btn-sm btn-primary" th:if="${a.status == 'DONE' and a.rated == 0}"
+                                type="button" th:attr="onclick=|document.getElementById('rv-${a.id}').style.display='block'|">评价</button>
+                    </div>
+                    <form th:if="${a.status == 'DONE' and a.rated == 0}" th:id="|rv-${a.id}|" style="display:none;margin-top:8px"
+                          th:action="@{/user/appointments/{id}/review(id=${a.id})}" method="post">
+                        <select class="select" name="rating" style="width:88px;display:inline-block">
+                            <option value="5">5 分</option><option value="4">4 分</option>
+                            <option value="3">3 分</option><option value="2">2 分</option><option value="1">1 分</option>
+                        </select>
+                        <input class="input" name="content" placeholder="说说就诊体验" style="width:180px;display:inline-block">
+                        <button class="btn btn-sm btn-primary" type="submit">提交</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(appointments)}">
+            <span class="icon">📋</span>暂无预约记录，<a th:href="@{/doctors}" style="color:#0f766e">去预约一位医生</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

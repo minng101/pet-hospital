@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('宠物总览')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('admin')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/console :: adminNav('pets')}"></div>
+
+    <div class="page-head">
+        <div><h1>宠物总览</h1><p class="sub">全院在册宠物共 <span th:text="${#lists.size(pets)}">0</span> 只</p></div>
+        <form class="row" th:action="@{/admin/pets}" method="get">
+            <input class="input" name="keyword" th:value="${keyword}" placeholder="搜索宠物昵称" style="width:200px">
+            <button class="btn btn-primary btn-sm" type="submit">搜索</button>
+        </form>
+    </div>
+
+    <div class="card table-wrap" style="padding:0">
+        <table class="table">
+            <thead><tr><th>ID</th><th>昵称</th><th>物种</th><th>品种</th><th>性别</th><th>体重</th><th>主人</th><th>建档时间</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pets}">
+                <td class="num" th:text="${p.id}">1</td>
+                <td><b th:text="${p.name}">豆豆</b></td>
+                <td th:text="${p.species == 'CAT'} ? '猫' : (${p.species == 'DOG'} ? '犬' : '异宠')">犬</td>
+                <td th:text="${p.breed ?: '—'}">金毛</td>
+                <td th:text="${p.gender == 'M' ? '公' : '母'}">公</td>
+                <td class="num" th:text="|${p.weight != null ? p.weight : '—'} kg|">28 kg</td>
+                <td th:text="${p.ownerName}">张小明</td>
+                <td class="num muted small" th:text="${p.createTime != null ? #temporals.format(p.createTime,'yyyy-MM-dd') : '—'}">—</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(pets)}"><span class="icon">🐾</span>暂无宠物档案</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

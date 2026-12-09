@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('疫苗提醒')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('vaccinations')}"></header>
+
+<main class="container page">
+    <div class="page-head">
+        <div><h1>疫苗提醒</h1><p class="sub">逾期或 30 天内到期的接种记录会高亮提示</p></div>
+        <a class="btn btn-primary" th:href="@{/doctors}">预约接种</a>
+    </div>
+
+    <div class="card table-wrap" style="padding:0">
+        <table class="table">
+            <thead><tr><th>宠物</th><th>疫苗</th><th>上次接种</th><th>下次接种</th><th>接种医生</th><th>状态</th></tr></thead>
+            <tbody>
+            <tr th:each="v : ${vaccinations}">
+                <td th:text="${v.petName}">豆豆</td>
+                <td th:text="${v.vaccineName}">狂犬</td>
+                <td class="num" th:text="${#temporals.format(v.injectDate,'yyyy-MM-dd')}">—</td>
+                <td class="num" th:text="${v.nextDate != null ? #temporals.format(v.nextDate,'yyyy-MM-dd') : '—'}">—</td>
+                <td th:text="${v.vet ?: '—'}">—</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${v.remindStatus == '已逾期'} ? 'badge-red' : (${v.remindStatus == '临近接种'} ? 'badge-amber' : 'badge-green')"
+                          th:text="|${v.remindStatus}${v.daysLeft != null ? '（' + v.daysLeft + ' 天）' : ''}|">正常</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(vaccinations)}"><span class="icon">💉</span>暂无接种记录</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

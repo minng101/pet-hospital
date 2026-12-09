@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('用户管理')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navbar('admin')}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div th:replace="~{fragments/console :: adminNav('users')}"></div>
+
+    <div class="page-head">
+        <div><h1>用户管理</h1><p class="sub">共 <span th:text="${#lists.size(users)}">0</span> 个账号</p></div>
+        <form class="row" th:action="@{/admin/users}" method="get">
+            <input class="input" name="keyword" th:value="${keyword}" placeholder="用户名 / 姓名" style="width:180px">
+            <select class="select" name="role" style="width:130px">
+                <option value="" th:selected="${role == null or role == ''}">全部角色</option>
+                <option value="USER" th:selected="${role == 'USER'}">客户</option>
+                <option value="DOCTOR" th:selected="${role == 'DOCTOR'}">医生</option>
+                <option value="ADMIN" th:selected="${role == 'ADMIN'}">管理员</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">筛选</button>
+        </form>
+    </div>
+
+    <div class="card table-wrap" style="padding:0">
+        <table class="table">
+            <thead><tr><th>ID</th><th>用户名</th><th>姓名</th><th>手机号</th><th>角色</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td class="num" th:text="${u.id}">1</td>
+                <td th:text="${u.username}">user1</td>
+                <td th:text="${u.realName ?: '—'}">张小明</td>
+                <td class="num" th:text="${u.phone ?: '—'}">—</td>
+                <td>
+                    <span class="badge badge-teal" th:if="${u.role == 'ADMIN'}">管理员</span>
+                    <span class="badge badge-amber" th:if="${u.role == 'DOCTOR'}">医生</span>
+                    <span class="badge badge-gray" th:if="${u.role == 'USER'}">客户</span>
+                </td>
+                <td class="num muted small" th:text="${u.createTime != null ? #temporals.format(u.createTime,'yyyy-MM-dd') : '—'}">—</td>
+                <td>
+                    <span class="badge badge-green" th:if="${u.status == 1}">正常</span>
+                    <span class="badge badge-red" th:unless="${u.status == 1}">已禁用</span>
+                </td>
+                <td>
+                    <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post">
+                        <button class="btn btn-sm btn-ghost" type="submit"
+                                th:text="${u.status == 1} ? '禁用' : '启用'">禁用</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty" th:if="${#lists.isEmpty(users)}"><span class="icon">👤</span>没有匹配的用户</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>
