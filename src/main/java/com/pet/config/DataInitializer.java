@@ -1,5 +1,6 @@
 package com.pet.config;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.pet.entity.*;
 import com.pet.mapper.*;
 import org.slf4j.Logger;
@@ -8,6 +9,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -62,9 +64,15 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     @Override
+    @Transactional
     public void run(String... args) {
         if (userMapper.selectCount(null) > 0) {
-            log.info("检测到已有数据，跳过演示数据初始化");
+            if (userMapper.exists(Wrappers.<SysUser>lambdaQuery()
+                    .eq(SysUser::getUsername, "doctor1")
+                    .eq(SysUser::getEmail, "doctor1@petclinic.com")
+                    .eq(SysUser::getRole, "DOCTOR"))) {
+                addDemoSpecialists(LocalDate.now());
+            }
             return;
         }
         log.info("首次启动，开始初始化演示数据……");
@@ -84,6 +92,7 @@ public class DataInitializer implements CommandLineRunner {
 
         List<Doctor> doctors = List.of(wang, li, chen, liu);
         LocalDate today = LocalDate.now();
+        addDemoSpecialists(today);
         for (Doctor doc : doctors) {
             // 同时生成过去 7 天的排班，便于演示「已完成」的历史预约与评价
             for (int i = -7; i < 7; i++) {
@@ -147,6 +156,28 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     /* ---------------- 私有辅助方法 ---------------- */
+
+    private void addDemoSpecialists(LocalDate today) {
+        addDemoSpecialist("doctor5", "赵医生", "全科与预防保健", "犬猫体检、疫苗接种、寄生虫预防与营养评估",
+                "负责日常保健和初诊分诊。", "30.00", today);
+        addDemoSpecialist("doctor6", "周医生", "牙科", "口腔检查、牙周病、牙科影像与拔牙评估",
+                "负责犬猫口腔诊疗及术后复查。", "45.00", today);
+        addDemoSpecialist("doctor7", "孙医生", "急诊与重症", "创伤、呼吸困难、急性中毒的分诊及住院监护",
+                "负责急诊评估及重症住院管理。", "60.00", today);
+    }
+
+    private void addDemoSpecialist(String username, String name, String department, String specialty,
+                                   String intro, String fee, LocalDate today) {
+        if (userMapper.exists(Wrappers.<SysUser>lambdaQuery().eq(SysUser::getUsername, username))) {
+            return;
+        }
+        SysUser account = user(username, name, "DOCTOR", "1390000000" + username.charAt(username.length() - 1));
+        Doctor specialist = doctor(department, "执业兽医师", specialty, intro, fee, account.getId());
+        for (int i = 0; i < 7; i++) {
+            schedule(specialist.getId(), today.plusDays(i), "AM", 6);
+            schedule(specialist.getId(), today.plusDays(i), "PM", 6);
+        }
+    }
 
     private SysUser user(String username, String realName, String role, String phone) {
         SysUser u = new SysUser();

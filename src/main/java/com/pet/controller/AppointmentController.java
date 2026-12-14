@@ -54,10 +54,13 @@ public class AppointmentController {
     /* ---------- 预约 ---------- */
 
     @GetMapping("/booking")
-    public String bookingForm(@RequestParam Long doctorId,
+    public String bookingForm(@RequestParam(required = false) Long doctorId,
                               @RequestParam(required = false) Long scheduleId,
                               HttpSession session,
                               Model model) {
+        if (doctorId == null) {
+            return "redirect:/doctors";
+        }
         Doctor doctor = doctorMapper.selectById(doctorId);
         if (doctor == null) {
             throw new BusinessException("医生不存在");
@@ -73,16 +76,27 @@ public class AppointmentController {
         model.addAttribute("doctor", doctor);
         model.addAttribute("pets", pets);
         model.addAttribute("schedules", schedules);
+        model.addAttribute("hasAvailableSchedule", schedules.stream()
+                .anyMatch(schedule -> schedule.getBooked() < schedule.getCapacity()));
         model.addAttribute("scheduleId", scheduleId);
         return "user/booking";
     }
 
     @PostMapping("/booking")
     public String booking(@RequestParam Long petId,
-                          @RequestParam Long scheduleId,
+                          @RequestParam(required = false) Long scheduleId,
+                          @RequestParam(required = false) Long doctorId,
                           @RequestParam(required = false) String symptom,
                           HttpSession session,
                           RedirectAttributes ra) {
+        if (scheduleId == null) {
+            ra.addFlashAttribute("err", "请选择有余号的出诊时段");
+            if (doctorId == null) {
+                return "redirect:/doctors";
+            }
+            ra.addAttribute("doctorId", doctorId);
+            return "redirect:/user/booking";
+        }
         try {
             Appointment ap = clinicService.book(SessionUtil.userId(session), petId, scheduleId, symptom);
             ra.addFlashAttribute("msg", "预约成功，单号 " + ap.getOrderNo() + "，请按时到院");
@@ -90,7 +104,12 @@ public class AppointmentController {
         } catch (BusinessException e) {
             ra.addFlashAttribute("err", e.getMessage());
             DoctorSchedule sc = scheduleMapper.selectById(scheduleId);
-            return "redirect:/user/booking?doctorId=" + (sc == null ? "" : sc.getDoctorId());
+            Long bookingDoctorId = sc == null ? doctorId : sc.getDoctorId();
+            if (bookingDoctorId == null) {
+                return "redirect:/doctors";
+            }
+            ra.addAttribute("doctorId", bookingDoctorId);
+            return "redirect:/user/booking";
         }
     }
 

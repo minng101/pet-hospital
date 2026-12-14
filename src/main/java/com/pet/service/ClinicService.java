@@ -86,6 +86,10 @@ public class ClinicService {
         if (schedule.getStatus() == null || schedule.getStatus() != 1) {
             throw new BusinessException("该时段医生停诊");
         }
+        Doctor doctor = doctorMapper.selectByIdForShare(schedule.getDoctorId());
+        if (doctor == null || !Integer.valueOf(1).equals(doctor.getStatus())) {
+            throw new BusinessException("该医生已停诊，请选择其他医生");
+        }
         if (schedule.getBooked() >= schedule.getCapacity()) {
             throw new BusinessException("该时段号源已约满，请换个时段");
         }
@@ -98,7 +102,6 @@ public class ClinicService {
             throw new BusinessException("这只宠物当天该时段已有预约，请勿重复挂号");
         }
 
-        Doctor doctor = doctorMapper.selectById(schedule.getDoctorId());
         Appointment ap = new Appointment();
         ap.setOrderNo("AP" + LocalDateTime.now().format(ORDER_FMT)
                 + String.format("%03d", ThreadLocalRandom.current().nextInt(1000)));
@@ -109,7 +112,7 @@ public class ClinicService {
         ap.setVisitDate(schedule.getWorkDate());
         ap.setPeriod(schedule.getPeriod());
         ap.setSymptom(symptom);
-        ap.setFee(doctor == null || doctor.getVisitFee() == null ? BigDecimal.ZERO : doctor.getVisitFee());
+        ap.setFee(doctor.getVisitFee() == null ? BigDecimal.ZERO : doctor.getVisitFee());
         ap.setStatus(Constants.AP_BOOKED);
         ap.setRated(0);
         ap.setCreateTime(LocalDateTime.now());

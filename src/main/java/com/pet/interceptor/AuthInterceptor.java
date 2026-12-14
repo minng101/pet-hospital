@@ -31,7 +31,8 @@ public class AuthInterceptor implements HandlerInterceptor {
         String uri = request.getRequestURI();
 
         if (user == null) {
-            String target = URLEncoder.encode(uri, StandardCharsets.UTF_8);
+            String query = request.getQueryString();
+            String target = URLEncoder.encode(query == null ? uri : uri + "?" + query, StandardCharsets.UTF_8);
             response.sendRedirect(request.getContextPath() + "/auth/login?redirect=" + target);
             return false;
         }

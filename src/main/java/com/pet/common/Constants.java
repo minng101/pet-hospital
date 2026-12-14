@@ -10,7 +10,8 @@ public final class Constants {
     private Constants() {
     }
 
-    public static final List<String> DEPARTMENTS = List.of("内科", "外科", "皮肤科", "影像科", "牙科", "中兽医");
+    public static final List<String> DEPARTMENTS = List.of(
+            "全科与预防保健", "内科", "外科", "急诊与重症", "皮肤科", "牙科", "影像科", "中兽医");
 
     public static final String AP_BOOKED = "BOOKED";
     public static final String AP_DONE = "DONE";
