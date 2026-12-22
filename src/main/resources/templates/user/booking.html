@@ -34,18 +34,22 @@
                 </div>
 
                 <div class="field">
-                    <label>出诊时段 *</label>
-                    <div class="schedule-grid">
-                        <label class="schedule-item" th:each="s : ${schedules}"
-                               th:classappend="${s.booked >= s.capacity} ? 'disabled'">
-                            <input type="radio" name="scheduleId" th:value="${s.id}"
-                                   th:checked="${scheduleId != null and scheduleId == s.id and s.booked < s.capacity}"
-                                   th:disabled="${s.booked >= s.capacity}" required>
-                            <div class="date" th:text="${#temporals.format(s.workDate,'MM月dd日 EEEE')}">日期</div>
-                            <div class="slot" th:text="${s.period == 'AM' ? '上午' : '下午'}">上午</div>
-                            <div class="muted small" th:text="|余号 ${s.capacity - s.booked}/${s.capacity}|">余号</div>
-                        </label>
-                    </div>
+                    <label>选择就诊日期 *</label>
+                    <visit-picker th:attr="data-start=${#dates.format(#dates.createNow(),'yyyy-MM-dd')}">
+                        <div class="visit-days" role="group" aria-label="选择就诊日期"></div>
+                        <div class="visit-heading" aria-live="polite"></div>
+                        <div class="schedule-grid">
+                            <label class="schedule-item" th:attr="data-day=${s.workDate}" th:each="s : ${schedules}"
+                                   th:classappend="${s.booked >= s.capacity} ? 'disabled'">
+                                <input type="radio" name="scheduleId" th:value="${s.id}"
+                                       th:checked="${scheduleId != null and scheduleId == s.id and s.booked < s.capacity}"
+                                       th:disabled="${s.booked >= s.capacity}" required>
+                                <div class="date" th:text="${#temporals.format(s.workDate,'MM月dd日 EEEE')}">日期</div>
+                                <div class="slot" th:text="${s.period == 'AM' ? '上午 08:00—12:00' : '下午 13:30—17:30'}">上午</div>
+                                <div class="muted small" th:text="|余号 ${s.capacity - s.booked}/${s.capacity}|">余号</div>
+                            </label>
+                        </div>
+                    </visit-picker>
                     <div class="empty" th:unless="${hasAvailableSchedule}"><span class="icon">📅</span>近期暂无可预约时段，请选择其他医生或稍后再试</div>
                 </div>
 
@@ -78,5 +82,6 @@
 </main>
 
 <footer th:replace="~{fragments/common :: footer}"></footer>
+<script th:src="@{/visit-picker.js}"></script>
 </body>
 </html>

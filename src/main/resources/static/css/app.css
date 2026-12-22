@@ -302,3 +302,21 @@ table.table { width: 100%; border-collapse: collapse; background: #fff; font-siz
 .inbox-items a.unread::before { content:""; display:inline-block; width:7px; height:7px; background:#108175; margin-right:6px; border-radius:50%; }
 .inbox-toast { position:fixed; right:26px; top:90px; max-width:360px; background:#104f48; color:white; box-shadow:var(--shadow-lg); padding:14px 20px; border-radius:12px; pointer-events:none; overflow-wrap:anywhere; }
 .topbar-inner:has(.inbox[open]) .inbox-toast { display:none; }
+
+/* 就诊日期与时段 */
+visit-picker { display:block; }
+.visit-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+.visit-days button { border:1px solid var(--line); background:white; color:#34524b; cursor:pointer; border-radius:12px; padding:12px 0; font:inherit; font-size:13px; }
+.visit-days strong { display:block; font-size:16px; margin:4px 0; }
+.visit-days small { color:var(--brand); font-size:12px; }
+.visit-days button:hover:not(:disabled) { border-color:var(--brand); }
+.visit-days button[aria-pressed=true] { background:var(--brand); color:white; border-color:var(--brand); }
+.visit-days button[aria-pressed=true] small { color:white; }
+.visit-days button:disabled, .visit-days button:disabled small { background:#f4f6f5; color:#72807d; cursor:not-allowed; }
+.visit-heading { margin:22px 0 12px; font-weight:600; }
+visit-picker.ready .schedule-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+visit-picker.ready .date, visit-picker .schedule-item[hidden] { display:none; }
+visit-picker .schedule-item { padding:18px; }
+visit-picker label.schedule-item { cursor:pointer; font-size:15px; }
+visit-picker input { float:right; accent-color:var(--brand); width:18px; height:18px; }
+visit-picker .schedule-item:has(input:checked) { background:#edf9f5; border-color:var(--brand); }

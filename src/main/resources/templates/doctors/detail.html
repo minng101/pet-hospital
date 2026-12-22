@@ -27,20 +27,24 @@
 
         <section class="card">
             <div class="card-title">
-                <h2>未来 7 天出诊安排</h2>
-                <span class="muted small">灰色为已约满或停诊</span>
+                <h2>选择就诊日期</h2>
+                <span class="muted small">先选日期，再选出诊时段</span>
             </div>
-            <div class="schedule-grid">
-                <div class="schedule-item" th:each="s : ${schedules}"
-                     th:classappend="${s.booked >= s.capacity or s.status == 0} ? 'disabled'">
-                    <div class="date" th:text="${#temporals.format(s.workDate,'MM月dd日 EEEE')}">日期</div>
-                    <div class="slot" th:text="${s.period == 'AM' ? '上午 08:00—12:00' : '下午 13:30—17:30'}">上午</div>
-                    <div class="muted small" th:text="|余号 ${s.capacity - s.booked}/${s.capacity}|">余号</div>
-                    <a class="btn btn-sm btn-ghost mt-10"
-                       th:if="${s.booked < s.capacity and s.status == 1}"
-                       th:href="@{/user/booking(doctorId=${doctor.id},scheduleId=${s.id})}">选择</a>
+            <visit-picker th:attr="data-start=${#dates.format(#dates.createNow(),'yyyy-MM-dd')}">
+                <div class="visit-days" role="group" aria-label="选择就诊日期"></div>
+                <div class="visit-heading" aria-live="polite"></div>
+                <div class="schedule-grid">
+                    <div class="schedule-item" th:attr="data-day=${s.workDate}" th:each="s : ${schedules}"
+                         th:classappend="${s.booked >= s.capacity or s.status == 0} ? 'disabled'">
+                        <div class="date" th:text="${#temporals.format(s.workDate,'MM月dd日 EEEE')}">日期</div>
+                        <div class="slot" th:text="${s.period == 'AM' ? '上午 08:00—12:00' : '下午 13:30—17:30'}">上午</div>
+                        <div class="muted small" th:text="|余号 ${s.capacity - s.booked}/${s.capacity}|">余号</div>
+                        <a class="btn btn-sm btn-primary mt-10"
+                           th:if="${s.booked < s.capacity and s.status == 1}"
+                           th:href="@{/user/booking(doctorId=${doctor.id},scheduleId=${s.id})}">预约此时段</a>
+                    </div>
                 </div>
-            </div>
+            </visit-picker>
             <div class="empty" th:if="${#lists.isEmpty(schedules)}">
                 <span class="icon">📅</span>该医生暂未排班，请稍后再试
             </div>
@@ -49,5 +53,6 @@
 </main>
 
 <footer th:replace="~{fragments/common :: footer}"></footer>
+<script th:src="@{/visit-picker.js}"></script>
 </body>
 </html>
