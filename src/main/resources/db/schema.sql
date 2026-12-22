@@ -177,3 +177,14 @@ CREATE TABLE IF NOT EXISTS `notice` (
     `create_time` DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '发布时间',
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='医院公告表';
+
+CREATE TABLE IF NOT EXISTS clinic_message (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    recipient BIGINT NOT NULL,
+    body VARCHAR(512) NOT NULL,
+    link VARCHAR(160) NOT NULL,
+    seen BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX inbox (recipient,id),
+    INDEX unread (recipient,seen,id)
+);

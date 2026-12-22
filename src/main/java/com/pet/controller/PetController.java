@@ -1,5 +1,7 @@
 package com.pet.controller;
 
+import com.pet.service.ClinicMessages;
+import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.pet.common.BusinessException;
 import com.pet.common.SessionUtil;
@@ -28,7 +30,10 @@ public class PetController {
     private final PetMapper petMapper;
     private final AppointmentMapper appointmentMapper;
 
-    public PetController(PetMapper petMapper, AppointmentMapper appointmentMapper) {
+    private final ClinicMessages messages;
+
+    public PetController(ClinicMessages messages, PetMapper petMapper, AppointmentMapper appointmentMapper) {
+        this.messages = messages;
         this.petMapper = petMapper;
         this.appointmentMapper = appointmentMapper;
     }
@@ -55,6 +60,7 @@ public class PetController {
         return "user/pet-form";
     }
 
+    @Transactional
     @PostMapping("/save")
     public String save(@ModelAttribute Pet form,
                        @RequestParam(required = false) String birthdayText,
@@ -84,6 +90,7 @@ public class PetController {
             if (form.getId() == null) {
                 form.setCreateTime(LocalDateTime.now());
                 petMapper.insert(form);
+                messages.role("ADMIN", "客户已新增宠物档案", "/admin/pets");
                 ra.addFlashAttribute("msg", "宠物档案已创建");
             } else {
                 Pet exist = petMapper.selectById(form.getId());
@@ -92,6 +99,7 @@ public class PetController {
                 }
                 form.setCreateTime(exist.getCreateTime());
                 petMapper.updateById(form);
+                messages.role("ADMIN", "客户已修改宠物档案", "/admin/pets");
                 ra.addFlashAttribute("msg", "宠物档案已更新");
             }
         } catch (BusinessException e) {
@@ -101,6 +109,7 @@ public class PetController {
         return "redirect:/user/pets";
     }
 
+    @Transactional
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
         Pet pet = petMapper.selectById(id);
@@ -115,6 +124,7 @@ public class PetController {
             return "redirect:/user/pets";
         }
         petMapper.deleteById(id);
+        messages.role("ADMIN", "客户已删除宠物档案", "/admin/pets");
         ra.addFlashAttribute("msg", "宠物档案已删除");
         return "redirect:/user/pets";
     }

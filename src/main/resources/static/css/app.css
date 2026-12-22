@@ -286,3 +286,19 @@ table.table { width: 100%; border-collapse: collapse; background: #fff; font-siz
     .departments { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; padding:4px 2px; }
     .home .doc-specialty { min-height:0; }
 }
+
+/* 三端消息中心 */
+.inbox { position:relative; color:#214541; }
+.inbox summary { display:flex; cursor:pointer; align-items:center; gap:5px; padding:7px 9px; font-size:14px; border-radius:9px; }
+.inbox[open] summary, .inbox summary:hover { color:var(--brand); background:var(--brand-soft); }
+.inbox summary b { background:#c83e36; color:white; font-size:11px; padding:0 5px; border-radius:20px; }
+.inbox-panel { position:absolute; right:0; top:calc(100% + 10px); width:340px; background:white; border:1px solid var(--line); box-shadow:0 12px 40px #12382d22; padding:18px; border-radius:16px; }
+.inbox-panel button { background:none; border:0; color:var(--brand); cursor:pointer; }
+.inbox-panel button:disabled { color:#839490; cursor:default; }
+.inbox-panel small, .inbox time { color:#657d79; font-size:12px; display:block; margin-top:4px; }
+.inbox-items { max-height:55vh; overflow:auto; margin-top:12px; font-size:14px; }
+.inbox-items a { display:block; padding:12px; margin-bottom:4px; overflow-wrap:anywhere; }
+.inbox-items a.unread { background:#edf9f5; color:#11564f; }
+.inbox-items a.unread::before { content:""; display:inline-block; width:7px; height:7px; background:#108175; margin-right:6px; border-radius:50%; }
+.inbox-toast { position:fixed; right:26px; top:90px; max-width:360px; background:#104f48; color:white; box-shadow:var(--shadow-lg); padding:14px 20px; border-radius:12px; pointer-events:none; overflow-wrap:anywhere; }
+.topbar-inner:has(.inbox[open]) .inbox-toast { display:none; }

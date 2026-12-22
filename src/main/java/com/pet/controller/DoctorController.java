@@ -1,5 +1,7 @@
 package com.pet.controller;
 
+import com.pet.service.ClinicMessages;
+import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.pet.common.BusinessException;
 import com.pet.common.Constants;
@@ -35,10 +37,13 @@ public class DoctorController {
     private final ClinicService clinicService;
     private final ViewHelper viewHelper;
 
-    public DoctorController(DoctorMapper doctorMapper, AppointmentMapper appointmentMapper,
+    private final ClinicMessages messages;
+
+    public DoctorController(ClinicMessages messages, DoctorMapper doctorMapper, AppointmentMapper appointmentMapper,
                             DoctorScheduleMapper scheduleMapper, PetMapper petMapper, MedicineMapper medicineMapper,
                             MedicalRecordMapper recordMapper, PrescriptionMapper prescriptionMapper,
                             ClinicService clinicService, ViewHelper viewHelper) {
+        this.messages = messages;
         this.doctorMapper = doctorMapper;
         this.appointmentMapper = appointmentMapper;
         this.scheduleMapper = scheduleMapper;
@@ -147,6 +152,7 @@ public class DoctorController {
         }
     }
 
+    @Transactional
     @PostMapping("/appointments/{id}/noshow")
     public String noshow(@PathVariable Long id, HttpSession session, RedirectAttributes ra) {
         Doctor doctor = currentDoctor(session);
@@ -159,6 +165,8 @@ public class DoctorController {
             return "redirect:/doctor/workbench";
         }
         ra.addFlashAttribute("msg", "已标记为爽约");
+        messages.send(ap.getUserId(), "预约 #" + id + " 已标记为未到诊", "/user/appointments");
+        messages.role("ADMIN", "预约 #" + id + " 未到诊", "/admin/appointments");
         return "redirect:/doctor/workbench";
     }
 

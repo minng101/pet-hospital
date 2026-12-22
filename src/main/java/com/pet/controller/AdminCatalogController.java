@@ -1,5 +1,6 @@
 package com.pet.controller;
 
+import com.pet.service.ClinicMessages;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.pet.common.BusinessException;
 import com.pet.common.Constants;
@@ -29,9 +30,12 @@ public class AdminCatalogController {
     private final MedicineMapper medicineMapper;
     private final NoticeMapper noticeMapper;
 
-    public AdminCatalogController(DoctorMapper doctorMapper, DoctorScheduleMapper scheduleMapper,
+    private final ClinicMessages messages;
+
+    public AdminCatalogController(ClinicMessages messages, DoctorMapper doctorMapper, DoctorScheduleMapper scheduleMapper,
                                   AppointmentMapper appointmentMapper, MedicineMapper medicineMapper,
                                   NoticeMapper noticeMapper) {
+        this.messages = messages;
         this.doctorMapper = doctorMapper;
         this.scheduleMapper = scheduleMapper;
         this.appointmentMapper = appointmentMapper;
@@ -52,6 +56,7 @@ public class AdminCatalogController {
         return "admin/doctors";
     }
 
+    @Transactional
     @PostMapping("/doctors/save")
     public String saveDoctor(@ModelAttribute Doctor form, RedirectAttributes ra) {
         try {
@@ -80,16 +85,20 @@ public class AdminCatalogController {
         return "redirect:/admin/doctors";
     }
 
+    @Transactional
     @PostMapping("/doctors/{id}/toggle")
     public String toggleDoctor(@PathVariable Long id, RedirectAttributes ra) {
         Doctor d = doctorMapper.selectById(id);
         d.setStatus(d.getStatus() != null && d.getStatus() == 1 ? 0 : 1);
         doctorMapper.updateById(d);
+        messages.doctor(id, "出诊状态已调整", "/doctor/schedule");
+        messages.role("USER", d.getName() + (d.getStatus() == 1 ? " 已恢复出诊" : " 已停诊"), "/doctors");
         ra.addFlashAttribute("msg", "1".equals(String.valueOf(d.getStatus())) ? "医生已恢复出诊" : "医生已停诊");
         return "redirect:/admin/doctors";
     }
 
     /** 批量生成排班：为医生生成未来 N 天、上下午各一个班次。 */
+    @Transactional
     @PostMapping("/schedules/generate")
     public String generateSchedules(@RequestParam Long doctorId,
                                     @RequestParam(defaultValue = "7") Integer days,
@@ -122,6 +131,10 @@ public class AdminCatalogController {
             }
         }
         ra.addFlashAttribute("msg", "已为 " + doctor.getName() + " 生成 " + created + " 个班次");
+        if (created > 0) {
+            messages.doctor(doctorId, "新增 " + created + " 个出诊班次", "/doctor/schedule");
+            messages.role("USER", doctor.getName() + " 已更新出诊排班", "/doctors/" + doctorId);
+        }
         return "redirect:/admin/doctors";
     }
 
@@ -138,6 +151,7 @@ public class AdminCatalogController {
         return "admin/medicines";
     }
 
+    @Transactional
     @PostMapping("/medicines/save")
     public String saveMedicine(@ModelAttribute Medicine form, RedirectAttributes ra) {
         try {
@@ -169,8 +183,8 @@ public class AdminCatalogController {
         return "redirect:/admin/medicines";
     }
 
-    @PostMapping("/medicines/{id}/stock")
     @Transactional
+    @PostMapping("/medicines/{id}/stock")
     public String adjustStock(@PathVariable Long id, @RequestParam Integer delta, RedirectAttributes ra) {
         Medicine m = medicineMapper.selectByIdForUpdate(id);
         if (m == null) {
@@ -188,10 +202,12 @@ public class AdminCatalogController {
         }
         m.setStock((int) next);
         medicineMapper.updateById(m);
+        messages.role("DOCTOR", "药品库存调整 · " + m.getName() + " 剩余 " + next, "/doctor/workbench");
         ra.addFlashAttribute("msg", "库存已调整为 " + next);
         return "redirect:/admin/medicines";
     }
 
+    @Transactional
     @PostMapping("/medicines/{id}/delete")
     public String deleteMedicine(@PathVariable Long id, RedirectAttributes ra) {
         medicineMapper.deleteById(id);
@@ -209,6 +225,7 @@ public class AdminCatalogController {
         return "admin/notices";
     }
 
+    @Transactional
     @PostMapping("/notices/save")
     public String saveNotice(@RequestParam String title, @RequestParam String content, RedirectAttributes ra) {
         if (title == null || title.isBlank()) {
@@ -222,13 +239,16 @@ public class AdminCatalogController {
         n.setStatus(1);
         n.setCreateTime(LocalDateTime.now());
         noticeMapper.insert(n);
+        messages.announcement("医院公告 · " + title);
         ra.addFlashAttribute("msg", "公告已发布");
         return "redirect:/admin/notices";
     }
 
+    @Transactional
     @PostMapping("/notices/{id}/delete")
     public String deleteNotice(@PathVariable Long id, RedirectAttributes ra) {
         noticeMapper.deleteById(id);
+        messages.announcement("医院公告已撤下");
         ra.addFlashAttribute("msg", "公告已删除");
         return "redirect:/admin/notices";
     }

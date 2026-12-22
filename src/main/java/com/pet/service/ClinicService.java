@@ -41,7 +41,9 @@ public class ClinicService {
     private final ReviewMapper reviewMapper;
     private final HospitalizationMapper hospitalizationMapper;
 
-    public ClinicService(AppointmentMapper appointmentMapper,
+    private final ClinicMessages messages;
+
+    public ClinicService(ClinicMessages messages, AppointmentMapper appointmentMapper,
                          DoctorScheduleMapper scheduleMapper,
                          DoctorMapper doctorMapper,
                          PetMapper petMapper,
@@ -50,6 +52,7 @@ public class ClinicService {
                          MedicineMapper medicineMapper,
                          ReviewMapper reviewMapper,
                          HospitalizationMapper hospitalizationMapper) {
+        this.messages = messages;
         this.appointmentMapper = appointmentMapper;
         this.scheduleMapper = scheduleMapper;
         this.doctorMapper = doctorMapper;
@@ -117,6 +120,7 @@ public class ClinicService {
         ap.setRated(0);
         ap.setCreateTime(LocalDateTime.now());
         appointmentMapper.insert(ap);
+        messages.appointment(ap, "新预约");
 
         schedule.setBooked(schedule.getBooked() + 1);
         scheduleMapper.updateById(schedule);
@@ -145,6 +149,7 @@ public class ClinicService {
             schedule.setBooked(schedule.getBooked() - 1);
             scheduleMapper.updateById(schedule);
         }
+        messages.appointment(ap, "预约已取消");
     }
 
     /* ==================== 接诊与开方 ==================== */
@@ -208,6 +213,9 @@ public class ClinicService {
                 }
                 medicine.setStock(medicine.getStock() - qty);
                 medicineMapper.updateById(medicine);
+                if (medicine.getStock() <= medicine.getWarnStock()) {
+                    messages.role("ADMIN", "库存预警 · " + medicine.getName() + " 剩余 " + medicine.getStock(), "/admin/medicines");
+                }
 
                 BigDecimal amount = medicine.getPrice().multiply(BigDecimal.valueOf(qty));
                 medicineFee = medicineFee.add(amount);
@@ -227,6 +235,8 @@ public class ClinicService {
         record.setMedicineFee(medicineFee);
         record.setTotalFee(medicineFee.add(record.getOtherFee()));
         recordMapper.updateById(record);
+        messages.send(ap.getUserId(), "就诊已完成 · 点击查看病历和处方", "/user/records/" + record.getId());
+        messages.role("ADMIN", "预约 #" + appointmentId + " 已接诊，费用和库存已更新", "/admin/dashboard");
 
         return record;
     }
@@ -256,6 +266,7 @@ public class ClinicService {
 
         ap.setRated(1);
         appointmentMapper.updateById(ap);
+        messages.doctor(ap.getDoctorId(), "收到新的就诊评价", "/doctors/" + ap.getDoctorId());
     }
 
     /* ==================== 评分统计 ==================== */
@@ -299,6 +310,7 @@ public class ClinicService {
         h.setStatus("IN");
         h.setCreateTime(LocalDateTime.now());
         hospitalizationMapper.insert(h);
+        messages.hospital(h, "已办理入院");
     }
 
     /** 办理出院并按住院天数结算。 */
@@ -317,5 +329,6 @@ public class ClinicService {
         h.setTotalFee(h.getDailyFee().multiply(BigDecimal.valueOf(days)));
         h.setStatus("OUT");
         hospitalizationMapper.updateById(h);
+        messages.hospital(h, "已出院，费用 ¥" + h.getTotalFee());
     }
 }
