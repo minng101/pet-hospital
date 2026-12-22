@@ -51,7 +51,7 @@ public class IndexController {
         });
 
         model.addAttribute("doctors", doctors);
-        model.addAttribute("departments", Constants.DEPARTMENTS);
+        model.addAttribute("departments", activeDepartments(doctors));
         model.addAttribute("petCount", petMapper.selectCount(null));
         model.addAttribute("doctorCount", doctors.size());
         model.addAttribute("servedCount", appointmentMapper.selectCount(Wrappers.<Appointment>lambdaQuery()
@@ -64,10 +64,23 @@ public class IndexController {
         return "index";
     }
 
+    private List<String> activeDepartments(List<Doctor> doctors) {
+        return doctors.stream().map(Doctor::getDepartment)
+                .filter(name -> name != null && !name.isBlank())
+                .distinct().toList();
+    }
+
     @GetMapping("/doctors")
     public String doctors(@RequestParam(required = false) String dept,
                           @RequestParam(required = false) String keyword,
                           Model model) {
+        // 筛选栏始终覆盖全部在岗科室，不随医生搜索结果缩减。
+        List<String> departments = activeDepartments(doctorMapper.selectList(Wrappers.<Doctor>lambdaQuery()
+                .select(Doctor::getDepartment).eq(Doctor::getStatus, 1)
+                .groupBy(Doctor::getDepartment).orderByAsc(Doctor::getDepartment)));
+        if (dept != null && !departments.contains(dept)) {
+            dept = null;
+        }
         List<Doctor> list = doctorMapper.selectList(Wrappers.<Doctor>lambdaQuery()
                 .eq(Doctor::getStatus, 1)
                 .eq(dept != null && !dept.isBlank(), Doctor::getDepartment, dept)
@@ -78,7 +91,7 @@ public class IndexController {
             d.setReviewCount((int) clinicService.reviewCount(d.getId()));
         });
         model.addAttribute("doctors", list);
-        model.addAttribute("departments", Constants.DEPARTMENTS);
+        model.addAttribute("departments", departments);
         model.addAttribute("dept", dept);
         model.addAttribute("keyword", keyword);
         return "doctors/list";
