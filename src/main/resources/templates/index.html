@@ -18,10 +18,10 @@
     </section>
     <section aria-label="医院数据">
         <div class="hero-stats">
-            <div class="hero-stat"><b th:text="${petCount}">0</b><span>在册宠物</span></div>
-            <div class="hero-stat"><b th:text="${doctorCount}">0</b><span>在岗医生</span></div>
-            <div class="hero-stat"><b th:text="${servedCount}">0</b><span>累计接诊</span></div>
-            <div class="hero-stat"><b th:text="${todayCount}">0</b><span>今日待诊</span></div>
+            <div class="hero-stat"><span>在册宠物</span> <b th:text="|${petCount} 只|">0 只</b></div>
+            <div class="hero-stat"><span>在岗医生</span> <b th:text="|${doctorCount} 位|">0 位</b></div>
+            <div class="hero-stat"><span>累计接诊</span> <b th:text="|${servedCount} 次|">0 次</b></div>
+            <div class="hero-stat"><span>今日待诊</span> <b th:text="|${todayCount} 单|">0 单</b></div>
         </div>
     </section>
 

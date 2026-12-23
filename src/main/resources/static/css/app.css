@@ -117,6 +117,7 @@ p { margin: 0 0 10px; }
     border:1px solid var(--line); border-radius:16px; padding:20px 0; margin-top:16px;
 }
 .hero-stat { display:flex; align-items:center; justify-content:center; gap:14px; color:#546d67; font-size:14px; }
+.hero-stat span { color:#294e49; font-weight:600; }
 .hero-stat + .hero-stat { border-left:1px solid var(--line); }
 .hero-stat b { color:var(--brand); font-size:26px; line-height:1.2; }
 .home section.mt-16, .team { margin-top:32px; }
